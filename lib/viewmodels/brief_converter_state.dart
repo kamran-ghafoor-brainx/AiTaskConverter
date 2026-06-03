@@ -67,12 +67,12 @@ class BriefConverterState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        selectedDocument,
-        extractedRequirement,
-        aiOutput,
-        status,
-        errorMessage,
-        copiedMessage,
-        reorganizingTicketIndex,
-      ];
+    selectedDocument,
+    extractedRequirement,
+    aiOutput,
+    status,
+    errorMessage,
+    copiedMessage,
+    reorganizingTicketIndex,
+  ];
 }

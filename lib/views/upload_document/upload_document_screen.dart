@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
-import '../../core/widgets/animated_status_view.dart';
-import '../../core/widgets/app_button.dart';
-import '../../core/widgets/app_card.dart';
-import '../../core/widgets/app_chip.dart';
-import '../../core/widgets/app_error_view.dart';
-import '../../core/widgets/app_success_view.dart';
+import '../../shared/widgets/animated_status_view.dart';
+import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/app_card.dart';
+import '../../shared/widgets/app_chip.dart';
+import '../../shared/widgets/app_error_view.dart';
+import '../../shared/widgets/app_success_view.dart';
 import '../../viewmodels/brief_converter_view_model.dart';
 import '../../viewmodels/brief_converter_state.dart';
 import '../generated_output/generated_output_screen.dart';
@@ -26,8 +26,9 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final BriefConverterStatus status =
-        context.watch<BriefConverterViewModel>().status;
+    final BriefConverterStatus status = context
+        .watch<BriefConverterViewModel>()
+        .status;
     if (status == BriefConverterStatus.generationSuccess &&
         !_hasNavigatedToOutput) {
       _hasNavigatedToOutput = true;
@@ -48,15 +49,16 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final BriefConverterViewModel viewModel =
-        context.watch<BriefConverterViewModel>();
+    final BriefConverterViewModel viewModel = context
+        .watch<BriefConverterViewModel>();
     final double width = MediaQuery.sizeOf(context).width;
     final double horizontalPadding = width > 720 ? 28 : 16;
     final double maxWidth = width > 760 ? 720 : width;
     final String loadingMessage = switch (viewModel.status) {
       BriefConverterStatus.pickingDocument => 'Selecting document...',
       BriefConverterStatus.extractingText => 'Reading document...',
-      BriefConverterStatus.generatingRequirements => 'Analyzing requirements...',
+      BriefConverterStatus.generatingRequirements =>
+        'Analyzing requirements...',
       _ => '',
     };
 
@@ -67,7 +69,12 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 24),
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                16,
+                horizontalPadding,
+                24,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -79,8 +86,10 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
                   Text(
                     'Upload a client brief and convert it into developer-ready requirements and Jira-style tickets.',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                        ),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.7),
+                    ),
                   ),
                   const SizedBox(height: 20),
                   AppCard(
@@ -88,8 +97,12 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: <Color>[
-                        Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.8),
-                        Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                        Theme.of(
+                          context,
+                        ).colorScheme.primaryContainer.withValues(alpha: 0.8),
+                        Theme.of(
+                          context,
+                        ).colorScheme.secondaryContainer.withValues(alpha: 0.5),
                       ],
                     ),
                     child: Column(

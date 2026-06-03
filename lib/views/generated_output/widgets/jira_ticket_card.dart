@@ -36,7 +36,10 @@ class JiraTicketCard extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-          title: Text(ticket.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          title: Text(
+            ticket.title,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Wrap(
@@ -55,8 +58,14 @@ class JiraTicketCard extends StatelessWidget {
               child: Text(ticket.description),
             ),
             const SizedBox(height: 12),
-            _ListSection(title: 'Acceptance Criteria', items: ticket.acceptanceCriteria),
-            _ListSection(title: 'Technical Notes', items: ticket.technicalNotes),
+            _ListSection(
+              title: 'Acceptance Criteria',
+              items: ticket.acceptanceCriteria,
+            ),
+            _ListSection(
+              title: 'Technical Notes',
+              items: ticket.technicalNotes,
+            ),
             _ListSection(title: 'Dependencies', items: ticket.dependencies),
             const SizedBox(height: 8),
             Row(
@@ -76,7 +85,9 @@ class JiraTicketCard extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.auto_fix_high_rounded, size: 18),
-                  label: Text(isReorganizing ? 'Reorganizing...' : 'Reorganize'),
+                  label: Text(
+                    isReorganizing ? 'Reorganizing...' : 'Reorganize',
+                  ),
                 ),
               ],
             ),
@@ -96,15 +107,14 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.6),
+        color: Theme.of(
+          context,
+        ).colorScheme.primaryContainer.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium,
-        ),
+        child: Text(label, style: Theme.of(context).textTheme.labelMedium),
       ),
     );
   }
@@ -128,10 +138,12 @@ class _ListSection extends StatelessWidget {
         children: <Widget>[
           Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          ...items.map((String item) => Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child: Text('- $item'),
-              )),
+          ...items.map(
+            (String item) => Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text('- $item'),
+            ),
+          ),
         ],
       ),
     );

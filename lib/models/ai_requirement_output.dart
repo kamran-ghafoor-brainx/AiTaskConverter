@@ -47,12 +47,14 @@ class AiRequirementOutput extends Equatable {
   }) {
     return AiRequirementOutput(
       projectSummary: projectSummary ?? this.projectSummary,
-      confirmedRequirements: confirmedRequirements ?? this.confirmedRequirements,
+      confirmedRequirements:
+          confirmedRequirements ?? this.confirmedRequirements,
       functionalRequirements:
           functionalRequirements ?? this.functionalRequirements,
       nonFunctionalRequirements:
           nonFunctionalRequirements ?? this.nonFunctionalRequirements,
-      clarificationQuestions: clarificationQuestions ?? this.clarificationQuestions,
+      clarificationQuestions:
+          clarificationQuestions ?? this.clarificationQuestions,
       developerWorkflow: developerWorkflow ?? this.developerWorkflow,
       mobileAppFlow: mobileAppFlow ?? this.mobileAppFlow,
       jiraTickets: jiraTickets ?? this.jiraTickets,
@@ -74,16 +76,18 @@ class AiRequirementOutput extends Equatable {
     final dynamic rawTickets = map['jira_tickets'];
     final List<JiraTicket> tickets = rawTickets is List
         ? rawTickets
-            .whereType<Map<String, dynamic>>()
-            .map(JiraTicket.fromMap)
-            .toList()
+              .whereType<Map<String, dynamic>>()
+              .map(JiraTicket.fromMap)
+              .toList()
         : <JiraTicket>[];
 
     return AiRequirementOutput(
       projectSummary: map['project_summary']?.toString() ?? '',
       confirmedRequirements: toStringList(map['confirmed_requirements']),
       functionalRequirements: toStringList(map['functional_requirements']),
-      nonFunctionalRequirements: toStringList(map['non_functional_requirements']),
+      nonFunctionalRequirements: toStringList(
+        map['non_functional_requirements'],
+      ),
       clarificationQuestions: toStringList(map['clarification_questions']),
       developerWorkflow: toStringList(map['developer_workflow']),
       mobileAppFlow: toStringList(map['mobile_app_flow']),
@@ -114,17 +118,17 @@ class AiRequirementOutput extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        projectSummary,
-        confirmedRequirements,
-        functionalRequirements,
-        nonFunctionalRequirements,
-        clarificationQuestions,
-        developerWorkflow,
-        mobileAppFlow,
-        jiraTickets,
-        edgeCases,
-        testingChecklist,
-        performanceNotes,
-        securityNotes,
-      ];
+    projectSummary,
+    confirmedRequirements,
+    functionalRequirements,
+    nonFunctionalRequirements,
+    clarificationQuestions,
+    developerWorkflow,
+    mobileAppFlow,
+    jiraTickets,
+    edgeCases,
+    testingChecklist,
+    performanceNotes,
+    securityNotes,
+  ];
 }

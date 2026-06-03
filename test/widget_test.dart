@@ -10,7 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ai_task_converter/app.dart';
 
 void main() {
-  testWidgets('app boots and shows upload placeholder', (WidgetTester tester) async {
+  testWidgets('app boots and shows upload placeholder', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const AiBriefToJiraConverterApp());
     expect(find.text('Upload Requirement Document'), findsWidgets);
     expect(find.text('AI Brief to Jira Converter'), findsWidgets);

@@ -21,15 +21,14 @@ class OutputSectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 10),
-            ...items.map((String item) => Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text('• $item'),
-                )),
+            ...items.map(
+              (String item) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('• $item'),
+              ),
+            ),
           ],
         ),
       ),

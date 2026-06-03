@@ -43,13 +43,13 @@ class JiraTicket extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        title,
-        type,
-        priority,
-        description,
-        acceptanceCriteria,
-        technicalNotes,
-        dependencies,
-        clarificationRequired,
-      ];
+    title,
+    type,
+    priority,
+    description,
+    acceptanceCriteria,
+    technicalNotes,
+    dependencies,
+    clarificationRequired,
+  ];
 }

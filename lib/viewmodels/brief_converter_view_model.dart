@@ -8,10 +8,10 @@ import '../models/ai_requirement_output.dart';
 import '../models/extracted_requirement.dart';
 import '../models/jira_ticket.dart';
 import '../models/uploaded_document.dart';
-import '../services/ai_generation_service.dart';
-import '../services/clipboard_service.dart';
-import '../services/document_picker_service.dart';
-import '../services/document_text_extractor_service.dart';
+import '../shared/services/ai_generation_service.dart';
+import '../shared/services/clipboard_service.dart';
+import '../shared/services/document_picker_service.dart';
+import '../shared/services/document_text_extractor_service.dart';
 import 'brief_converter_state.dart';
 
 class BriefConverterViewModel extends ChangeNotifier {
@@ -20,10 +20,10 @@ class BriefConverterViewModel extends ChangeNotifier {
     required DocumentTextExtractorService documentTextExtractorService,
     required AiGenerationService aiGenerationService,
     required ClipboardService clipboardService,
-  })  : _documentPickerService = documentPickerService,
-        _documentTextExtractorService = documentTextExtractorService,
-        _aiGenerationService = aiGenerationService,
-        _clipboardService = clipboardService;
+  }) : _documentPickerService = documentPickerService,
+       _documentTextExtractorService = documentTextExtractorService,
+       _aiGenerationService = aiGenerationService,
+       _clipboardService = clipboardService;
 
   final DocumentPickerService _documentPickerService;
   final DocumentTextExtractorService _documentTextExtractorService;
@@ -55,15 +55,10 @@ class BriefConverterViewModel extends ChangeNotifier {
       ),
     );
 
-    final Result<UploadedDocument> pickResult =
-        await _documentPickerService.pickDocument();
+    final Result<UploadedDocument> pickResult = await _documentPickerService
+        .pickDocument();
     await pickResult.fold(
       onSuccess: (UploadedDocument document) async {
-        if (kDebugMode) {
-          debugPrint(
-            '[BriefConverterViewModel] document picked: ${document.name}, size=${document.sizeInBytes}',
-          );
-        }
         _updateState(
           _state.copyWith(
             selectedDocument: document,
@@ -76,11 +71,6 @@ class BriefConverterViewModel extends ChangeNotifier {
             await _documentTextExtractorService.extractText(document);
         await extractResult.fold(
           onSuccess: (ExtractedRequirement extracted) async {
-            if (kDebugMode) {
-              debugPrint(
-                '[BriefConverterViewModel] text extracted, characters=${extracted.characterCount}',
-              );
-            }
             _updateState(
               _state.copyWith(
                 extractedRequirement: extracted,
@@ -91,14 +81,11 @@ class BriefConverterViewModel extends ChangeNotifier {
 
             final Result<AiRequirementOutput> generateResult =
                 await _aiGenerationService.generateRequirements(
-              extracted.extractedText,
-            );
+                  extracted.extractedText,
+                );
 
             generateResult.fold(
               onSuccess: (AiRequirementOutput output) {
-                if (kDebugMode) {
-                  debugPrint('[BriefConverterViewModel] AI generation success.');
-                }
                 _updateState(
                   _state.copyWith(
                     aiOutput: output,
@@ -107,12 +94,7 @@ class BriefConverterViewModel extends ChangeNotifier {
                   ),
                 );
               },
-              onFailure: (failure) {
-                if (kDebugMode) {
-                  debugPrint(
-                    '[BriefConverterViewModel] AI generation failure: ${failure.runtimeType}',
-                  );
-                }
+              onFailure: (AppFailure failure) {
                 _updateState(
                   _state.copyWith(
                     status: BriefConverterStatus.failure,
@@ -122,12 +104,7 @@ class BriefConverterViewModel extends ChangeNotifier {
               },
             );
           },
-          onFailure: (failure) async {
-            if (kDebugMode) {
-              debugPrint(
-                '[BriefConverterViewModel] text extraction failure: ${failure.runtimeType}',
-              );
-            }
+          onFailure: (AppFailure failure) async {
             _updateState(
               _state.copyWith(
                 status: BriefConverterStatus.failure,
@@ -137,12 +114,7 @@ class BriefConverterViewModel extends ChangeNotifier {
           },
         );
       },
-      onFailure: (failure) async {
-        if (kDebugMode) {
-          debugPrint(
-            '[BriefConverterViewModel] document pick failure: ${failure.runtimeType}',
-          );
-        }
+      onFailure: (AppFailure failure) async {
         final String message = ErrorMapper.toMessage(failure);
         final bool isCancel =
             failure is UnknownFailure &&
@@ -151,106 +123,6 @@ class BriefConverterViewModel extends ChangeNotifier {
           _state.copyWith(
             status: BriefConverterStatus.failure,
             errorMessage: isCancel ? null : message,
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> pickDocument() async {
-    _updateState(_state.copyWith(status: BriefConverterStatus.pickingDocument, clearError: true));
-    final Result<UploadedDocument> result = await _documentPickerService.pickDocument();
-    result.fold(
-      onSuccess: (UploadedDocument document) {
-        _updateState(
-          _state.copyWith(
-            selectedDocument: document,
-            status: BriefConverterStatus.initial,
-            clearError: true,
-          ),
-        );
-      },
-      onFailure: (failure) {
-        _updateState(
-          _state.copyWith(
-            status: BriefConverterStatus.failure,
-            errorMessage: ErrorMapper.toMessage(failure),
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> extractText() async {
-    final UploadedDocument? document = _state.selectedDocument;
-    if (document == null) {
-      _updateState(
-        _state.copyWith(
-          status: BriefConverterStatus.failure,
-          errorMessage: 'Please select a document first.',
-        ),
-      );
-      return;
-    }
-
-    _updateState(_state.copyWith(status: BriefConverterStatus.extractingText, clearError: true));
-    final result = await _documentTextExtractorService.extractText(document);
-    result.fold(
-      onSuccess: (extracted) {
-        _updateState(
-          _state.copyWith(
-            extractedRequirement: extracted,
-            status: BriefConverterStatus.extractionSuccess,
-            clearError: true,
-          ),
-        );
-      },
-      onFailure: (failure) {
-        _updateState(
-          _state.copyWith(
-            status: BriefConverterStatus.failure,
-            errorMessage: ErrorMapper.toMessage(failure),
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> generateRequirements() async {
-    final ExtractedRequirement? extracted = _state.extractedRequirement;
-    if (extracted == null) {
-      _updateState(
-        _state.copyWith(
-          status: BriefConverterStatus.failure,
-          errorMessage: 'Extracted text is required before generation.',
-        ),
-      );
-      return;
-    }
-
-    _updateState(
-      _state.copyWith(
-        status: BriefConverterStatus.generatingRequirements,
-        clearError: true,
-      ),
-    );
-    final result = await _aiGenerationService.generateRequirements(
-      extracted.extractedText,
-    );
-    result.fold(
-      onSuccess: (output) {
-        _updateState(
-          _state.copyWith(
-            aiOutput: output,
-            status: BriefConverterStatus.generationSuccess,
-          ),
-        );
-      },
-      onFailure: (failure) {
-        _updateState(
-          _state.copyWith(
-            status: BriefConverterStatus.failure,
-            errorMessage: ErrorMapper.toMessage(failure),
           ),
         );
       },
@@ -275,7 +147,7 @@ class BriefConverterViewModel extends ChangeNotifier {
           ),
         );
       },
-      onFailure: (failure) {
+      onFailure: (AppFailure failure) {
         _updateState(
           _state.copyWith(errorMessage: ErrorMapper.toMessage(failure)),
         );
@@ -284,7 +156,9 @@ class BriefConverterViewModel extends ChangeNotifier {
   }
 
   Future<void> copyTicket(JiraTicket ticket) async {
-    final Result<void> result = await _clipboardService.copyText(ticket.description);
+    final Result<void> result = await _clipboardService.copyText(
+      ticket.description,
+    );
     result.fold(
       onSuccess: (_) {
         _updateState(
@@ -294,7 +168,7 @@ class BriefConverterViewModel extends ChangeNotifier {
           ),
         );
       },
-      onFailure: (failure) {
+      onFailure: (AppFailure failure) {
         _updateState(
           _state.copyWith(errorMessage: ErrorMapper.toMessage(failure)),
         );
@@ -313,21 +187,20 @@ class BriefConverterViewModel extends ChangeNotifier {
 
     final JiraTicket originalTicket = output.jiraTickets[index];
     _updateState(
-      _state.copyWith(
-        reorganizingTicketIndex: index,
-        clearError: true,
-      ),
+      _state.copyWith(reorganizingTicketIndex: index, clearError: true),
     );
 
-    final Result<JiraTicket> result = await _aiGenerationService.reorganizeTicket(
-      ticket: originalTicket,
-      projectSummary: output.projectSummary,
-    );
+    final Result<JiraTicket> result = await _aiGenerationService
+        .reorganizeTicket(
+          ticket: originalTicket,
+          projectSummary: output.projectSummary,
+        );
 
     result.fold(
       onSuccess: (JiraTicket updatedTicket) {
-        final List<JiraTicket> updatedTickets =
-            List<JiraTicket>.from(output.jiraTickets);
+        final List<JiraTicket> updatedTickets = List<JiraTicket>.from(
+          output.jiraTickets,
+        );
         updatedTickets[index] = updatedTicket;
         _updateState(
           _state.copyWith(
@@ -338,7 +211,7 @@ class BriefConverterViewModel extends ChangeNotifier {
           ),
         );
       },
-      onFailure: (failure) {
+      onFailure: (AppFailure failure) {
         _updateState(
           _state.copyWith(
             errorMessage: ErrorMapper.toMessage(failure),

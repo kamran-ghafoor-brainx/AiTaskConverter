@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/widgets/app_button.dart';
-import '../../core/widgets/app_card.dart';
+import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../models/extracted_requirement.dart';
 import 'widgets/extracted_text_preview_card.dart';
 
@@ -42,11 +42,18 @@ class ExtractedTextPreviewScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text('File Summary', style: Theme.of(context).textTheme.titleLarge),
+                              Text(
+                                'File Summary',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
                               const SizedBox(height: 10),
                               Text('Name: ${data.document.name}'),
-                              Text('Type: ${data.document.extension.toUpperCase()}'),
-                              Text('Size: ${_formatSize(data.document.sizeInBytes)}'),
+                              Text(
+                                'Type: ${data.document.extension.toUpperCase()}',
+                              ),
+                              Text(
+                                'Size: ${_formatSize(data.document.sizeInBytes)}',
+                              ),
                               Text('Character count: ${data.characterCount}'),
                             ],
                           ),
@@ -59,7 +66,9 @@ class ExtractedTextPreviewScreen extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: Text(
                             errorMessage!,
-                            style: TextStyle(color: Theme.of(context).colorScheme.error),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
                       AppButton(

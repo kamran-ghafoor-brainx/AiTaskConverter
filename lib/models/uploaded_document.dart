@@ -16,5 +16,11 @@ class UploadedDocument extends Equatable {
   final List<int>? bytes;
 
   @override
-  List<Object?> get props => <Object?>[name, path, extension, sizeInBytes, bytes];
+  List<Object?> get props => <Object?>[
+    name,
+    path,
+    extension,
+    sizeInBytes,
+    bytes,
+  ];
 }
